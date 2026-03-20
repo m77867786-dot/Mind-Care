@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>마음 돌봄</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --beige: #F0E9DF;
+    --sand: #DDD0C2;
+    --terracotta: #C4856A;
+    --deep-terra: #A05E47;
+    --sage: #7D9B8A;
+    --deep-sage: #4F7263;
+    --text: #2C2420;
+    --text-mid: #5C4D45;
+    --text-soft: #9B8C84;
+    --white: #FFFFFF;
+    --shadow: rgba(80,50,30,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: 'Noto Sans KR', sans-serif; background: var(--cream); color: var(--text); overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at 15% 10%, rgba(196,133,106,0.06) 0%, transparent 55%), radial-gradient(ellipse at 85% 90%, rgba(125,155,138,0.06) 0%, transparent 55%); pointer-events: none; z-index: 0; }
+  .wrap { max-width: 580px; margin: 0 auto; padding: 0 18px 120px; position: relative; z-index: 1; }
+  .header { padding: 44px 0 28px; text-align: center; }
+  .header-icon { width: 44px; height: 44px; margin: 0 auto 12px; }
+  .header h1 { font-family: 'Noto Serif KR', serif; font-size: 22px; font-weight: 400; letter-spacing: -0.3px; color: var(--text); }
+  .header p { font-size: 12px; color: var(--text-soft); margin-top: 5px; letter-spacing: 0.4px; }
+  .section { margin-bottom: 16px; }
+  .card { background: var(--white); border-radius: 20px; padding: 24px; box-shadow: 0 2px 20px var(--shadow); }
+  .card-label { font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: var(--text-soft); margin-bottom: 14px; }
+  .input-area { width: 100%; border: 1.5px solid var(--sand); border-radius: 14px; padding: 16px; font-family: 'Noto Sans KR', sans-serif; font-size: 15px; color: var(--text); background: var(--cream); resize: none; outline: none; line-height: 1.75; transition: border-color 0.2s, background 0.2s; min-height: 120px; }
+  .input-area:focus { border-color: var(--terracotta); background: var(--white); }
+  .input-area::placeholder { color: var(--text-soft); }
+  .btn-analyze { width: 100%; margin-top: 12px; padding: 15px; border: none; border-radius: 14px; background: var(--terracotta); color: white; font-family: 'Noto Sans KR', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; letter-spacing: 0.3px; }
+  .btn-analyze:hover { background: var(--deep-terra); }
+  .btn-analyze:disabled { opacity: 0.55; cursor: not-allowed; }
+  .result-section { display: none; animation: rise 0.4s ease; }
+  .result-section.visible { display: block; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .a-card { background: var(--white); border-radius: 16px; padding: 18px 16px; box-shadow: 0 2px 12px var(--shadow); animation: rise 0.4s ease both; }
+  .a-card:nth-child(1) { animation-delay: 0.05s; }
+  .a-card:nth-child(2) { animation-delay: 0.12s; }
+  .a-card:nth-child(3) { animation-delay: 0.19s; }
+  .a-card:nth-child(4) { animation-delay: 0.26s; }
+  .a-card-icon { font-size: 18px; margin-bottom: 8px; }
+  .a-card-title { font-size: 10px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-soft); margin-bottom: 6px; }
+  .a-card-body { font-size: 13.5px; line-height: 1.7; color: var(--text-mid); }
+  .distortion-tag { display: inline-block; background: rgba(196,133,106,0.1); color: var(--deep-terra); border-radius: 6px; padding: 3px 8px; font-size: 12px; font-weight: 500; margin-bottom: 6px; }
+  .coaching-card { background: var(--white); border-radius: 20px; padding: 24px; box-shadow: 0 2px 20px var(--shadow); margin-top: 10px; animation: rise 0.4s 0.35s ease both; }
+  .coaching-header { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .coaching-title { font-family: 'Noto Serif KR', serif; font-size: 16px; font-weight: 400; color: var(--text); }
+  .coaching-body { font-size: 14px; line-height: 1.9; color: var(--text-mid); }
+  .save-btn { width: 100%; margin-top: 16px; padding: 13px; border: 1.5px solid var(--sand); border-radius: 12px; background: transparent; color: var(--text-mid); font-family: 'Noto Sans KR', sans-serif; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .save-btn:hover { border-color: var(--sage); color: var(--deep-sage); }
+  .save-btn.saved { border-color: var(--sage); color: var(--deep-sage); background: rgba(125,155,138,0.06); }
+  .new-btn { width: 100%; margin-top: 8px; padding: 13px; border: none; border-radius: 12px; background: var(--beige); color: var(--text-mid); font-family: 'Noto Sans KR', sans-serif; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .new-btn:hover { background: var(--sand); }
+  .loading-state { display: none; text-align: center; padding: 32px 0; }
+  .loading-state.visible { display: block; }
+  .dots { display: inline-flex; gap: 6px; align-items: center; }
+  .dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--terracotta); animation: dot 1.2s ease-in-out infinite; }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot { 0%, 80%, 100% { transform: translateY(0); opacity: 0.4; } 40% { transform: translateY(-7px); opacity: 1; } }
+  .loading-text { margin-top: 12px; font-size: 13px; color: var(--text-soft); font-family: 'Noto Serif KR', serif; }
+  .breath-fab { position: fixed; bottom: 28px; right: 20px; width: 56px; height: 56px; border-radius: 50%; background: var(--sage); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 20px rgba(79,114,99,0.3); transition: all 0.2s; z-index: 100; }
+  .breath-fab:hover { background: var(--deep-sage); transform: scale(1.05); }
+  .breath-modal { position: fixed; inset: 0; background: rgba(44,36,32,0.5); backdrop-filter: blur(6px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .breath-modal.open { display: flex; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .breath-box { background: var(--white); border-radius: 24px; padding: 36px 28px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+  .breath-box h2 { font-family: 'Noto Serif KR', serif; font-size: 18px; font-weight: 400; color: var(--text); margin-bottom: 6px; }
+  .breath-box p { font-size: 12px; color: var(--text-soft); margin-bottom: 28px; }
+  .breath-circle { width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle, rgba(125,155,138,0.2), rgba(125,155,138,0.03)); border: 1.5px solid rgba(125,155,138,0.25); margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif KR', serif; font-size: 15px; color: var(--deep-sage); transition: transform 0.3s ease; }
+  .breath-circle.inhale { animation: expand 4s ease-in-out forwards; }
+  .breath-circle.hold { animation: holdAnim 4s ease forwards; }
+  .breath-circle.exhale { animation: shrink 6s ease-in-out forwards; }
+  @keyframes expand { from { transform: scale(1); } to { transform: scale(1.3); } }
+  @keyframes holdAnim { from { transform: scale(1.3); } to { transform: scale(1.3); } }
+  @keyframes shrink { from { transform: scale(1.3); } to { transform: scale(1); } }
+  .breath-label { font-family: 'Noto Serif KR', serif; font-size: 16px; color: var(--text-mid); height: 24px; margin-bottom: 4px; }
+  .breath-count { font-size: 12px; color: var(--text-soft); margin-bottom: 20px; }
+  .breath-btns { display: flex; gap: 8px; }
+  .breath-btns button { flex: 1; padding: 11px; border-radius: 10px; font-family: 'Noto Sans KR', sans-serif; font-size: 13px; cursor: pointer; border: none; transition: all 0.2s; }
+  .btn-go { background: var(--sage); color: white; }
+  .btn-go:hover { background: var(--deep-sage); }
+  .btn-close-breath { background: var(--beige); color: var(--text-mid); }
+  .btn-close-breath:hover { background: var(--sand); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <svg class="header-icon" viewBox="0 0 44 44" fill="none">
+      <circle cx="22" cy="22" r="21" stroke="#C4856A" stroke-width="1.2" fill="rgba(196,133,106,0.05)"/>
+      <path d="M14 24 Q16 16 22 18 Q28 20 22 26 Q16 30 14 24Z" fill="rgba(125,155,138,0.35)" stroke="#7D9B8A" stroke-width="1"/>
+      <path d="M22 12 Q27 10 29 16 Q31 22 26 24" stroke="#C4856A" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+    </svg>
+    <h1>마음 돌봄</h1>
+    <p>지금 느끼는 것을 자유롭게 써주세요</p>
+  </div>
+  <div class="section" id="inputSection">
+    <div class="card">
+      <div class="card-label">오늘의 기록</div>
+      <textarea class="input-area" id="mainInput" rows="5" placeholder="지금 어떤 상황인지, 어떤 생각이 드는지, 어떤 감정인지 — 편하게 적어주세요."></textarea>
+      <button class="btn-analyze" id="analyzeBtn" onclick="analyze()">분석하기</button>
+    </div>
+  </div>
+  <div class="loading-state" id="loadingState">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <div class="loading-text">생각을 살펴보고 있어요...</div>
+  </div>
+  <div class="result-section" id="resultSection">
+    <div class="analysis-grid" id="analysisGrid"></div>
+    <div class="coaching-card" id="coachingCard">
+      <div class="coaching-header">
+        <span>✨</span>
+        <div class="coaching-title" id="coachingTitle">코칭</div>
+      </div>
+      <div class="coaching-body" id="coachingBody"></div>
+      <button class="save-btn" id="saveBtn" onclick="saveToSheets()">📎 기록 저장하기</button>
+      <button class="new-btn" onclick="reset()">새로 기록하기</button>
+    </div>
+  </div>
+</div>
+<button class="breath-fab" onclick="openBreath()">🫧</button>
+<div class="breath-modal" id="breathModal">
+  <div class="breath-box">
+    <h2>4 · 4 · 6 호흡</h2>
+    <p>부교감신경을 활성화해 마음을 안정시켜요</p>
+    <div class="breath-circle" id="breathCircle">시작</div>
+    <div class="breath-label" id="breathLabel"></div>
+    <div class="breath-count" id="breathCount"></div>
+    <div class="breath-btns">
+      <button class="btn-go" onclick="startBreath()">시작</button>
+      <button class="btn-close-breath" onclick="closeBreath()">닫기</button>
+    </div>
+  </div>
+</div>
+<script>
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwqGMv_8bPF3WNpYXwvvu9ZuGTpjcdF5B5Ef8W5pGASbyxPYcaM1X9It3yYFwqUd5e7qQ/exec';
+let currentData = null;
+
+async function analyze() {
+  const text = document.getElementById('mainInput').value.trim();
+  if (!text) return;
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('loadingState').classList.add('visible');
+  document.getElementById('resultSection').classList.remove('visible');
+  document.getElementById('inputSection').style.opacity = '0.5';
+  const prompt = `당신은 CBT 전문 심리 코치입니다. 다음 글을 분석하고 아래 JSON 형식으로만 응답하세요. JSON 외 다른 텍스트는 절대 쓰지 마세요.\n\n글: "${text}"\n\n{\n  "상황": "객관적 사실만 1-2문장",\n  "자동사고": "떠오른 핵심 생각 1-2문장",\n  "감정": "감정명과 강도(예: 불안 75%, 무기력 60%)",\n  "인지왜곡": "왜곡 패턴명 - 없으면 뚜렷한 왜곡 없음",\n  "CBT기법": "인지재구조화/행동활성화/걱정시간기법/그라운딩 중 하나",\n  "코칭": "선택한 기법으로 따뜻하고 구체적인 코칭 3-4문단."\n}`;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await res.json();
+    let raw = data.content.map(c => c.text || '').join('');
+    raw = raw.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(raw);
+    currentData = { ...parsed, 원문: text, 날짜: new Date().toLocaleString('ko-KR') };
+    showResult(parsed);
+  } catch (e) {
+    alert('분석 중 오류가 발생했어요. 다시 시도해주세요.');
+    document.getElementById('analyzeBtn').disabled = false;
+  }
+  document.getElementById('loadingState').classList.remove('visible');
+  document.getElementById('inputSection').style.opacity = '1';
+}
+
+function showResult(d) {
+  document.getElementById('analysisGrid').innerHTML = `
+    <div class="a-card"><div class="a-card-icon">🔍</div><div class="a-card-title">상황</div><div class="a-card-body">${d.상황}</div></div>
+    <div class="a-card"><div class="a-card-icon">💭</div><div class="a-card-title">자동사고</div><div class="a-card-body">${d.자동사고}</div></div>
+    <div class="a-card"><div class="a-card-icon">🌊</div><div class="a-card-title">감정</div><div class="a-card-body">${d.감정}</div></div>
+    <div class="a-card"><div class="a-card-icon">🔄</div><div class="a-card-title">인지 왜곡</div><div class="a-card-body"><span class="distortion-tag">${d.인지왜곡}</span></div></div>`;
+  document.getElementById('coachingTitle').textContent = `${d.CBT기법} 코칭`;
+  document.querySelector('.coaching-header span').textContent = d.CBT기법.includes('인지') ? '🔄' : d.CBT기법.includes('행동') ? '🌱' : d.CBT기법.includes('걱정') ? '⏰' : '🌍';
+  document.getElementById('coachingBody').innerHTML = d.코칭.replace(/\n/g, '<br>');
+  document.getElementById('saveBtn').textContent = '📎 기록 저장하기';
+  document.getElementById('saveBtn').className = 'save-btn';
+  document.getElementById('resultSection').classList.add('visible');
+  setTimeout(() => document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+
+async function saveToSheets() {
+  if (!currentData) return;
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true;
+  btn.textContent = '저장 중...';
+  try {
+    await fetch(SHEETS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(currentData) });
+    btn.textContent = '✅ 저장됐어요';
+    btn.classList.add('saved');
+  } catch (e) {
+    btn.textContent = '저장 실패 — 다시 시도';
+    btn.disabled = false;
+  }
+}
+
+function reset() {
+  document.getElementById('mainInput').value = '';
+  document.getElementById('resultSection').classList.remove('visible');
+  document.getElementById('analyzeBtn').disabled = false;
+  currentData = null;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+let breathCycle = 0, breathRunning = false;
+const totalCycles = 5;
+
+function openBreath() { document.getElementById('breathModal').classList.add('open'); }
+function closeBreath() { breathRunning = false; document.getElementById('breathModal').classList.remove('open'); resetBreathUI(); }
+function resetBreathUI() {
+  breathCycle = 0;
+  const c = document.getElementById('breathCircle');
+  c.className = 'breath-circle'; c.textContent = '시작';
+  document.getElementById('breathLabel').textContent = '';
+  document.getElementById('breathCount').textContent = '';
+}
+function startBreath() { if (breathRunning) return; breathRunning = true; breathCycle = 0; nextCycle(); }
+function nextCycle() {
+  if (!breathRunning) return;
+  breathCycle++;
+  if (breathCycle > totalCycles) {
+    const c = document.getElementById('breathCircle');
+    c.className = 'breath-circle'; c.textContent = '🌿';
+    document.getElementById('breathLabel').textContent = '잘 하셨어요';
+    document.getElementById('breathCount').textContent = '';
+    breathRunning = false; return;
+  }
+  document.getElementById('breathCount').textContent = `${breathCycle} / ${totalCycles}`;
+  runPhase('inhale', '들이쉬세요', 4000, () => runPhase('hold', '잠깐 멈춰요', 4000, () => runPhase('exhale', '내쉬세요', 6000, nextCycle)));
+}
+function runPhase(cls, label, ms, cb) {
+  if (!breathRunning) return;
+  const c = document.getElementById('breathCircle');
+  c.className = 'breath-circle ' + cls; c.textContent = label.split(' ')[0];
+  document.getElementById('breathLabel').textContent = label;
+  setTimeout(cb, ms);
+}
+</script>
+</body>
+</html>
